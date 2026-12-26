@@ -1,0 +1,55 @@
+.upload-control{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border:1px solid #e6dca5;border-radius:4px;padding:6px 9px;font-size:10px;cursor:pointer}
+.upload-control input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.upload-control:focus-within{outline:2px solid #9a7a0d;outline-offset:2px}
+.inline-add-item,.item-tools button,.attach-file button,.inline-image-remove{border:1px solid #dfcc85;background:#fff9e1;color:#675019;border-radius:4px;padding:5px 8px;font-size:10px;line-height:1.3}
+.inline-add-item{align-self:flex-start;background:#fff1a7;font-weight:600}
+.item-tools,.attach-file,.edit-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.item-tools .item-delete{color:#97432c;background:#fff4ef;border-color:#ebc9bb}
+.item-tools button:disabled,.inline-add-item:disabled{opacity:.45}
+.inline-image-remove{position:absolute;right:8px;top:8px;z-index:4}
+.inline-field{display:flex;align-items:center;gap:7px;min-width:0;font-size:11px;color:#675019}
+.inline-field>span{flex:none}
+.inline-field input{flex:1;min-width:0;width:100%;border:1px solid #dfcc85;border-radius:4px;background:#fffef6;color:#45433c;padding:6px 8px;font:inherit}
+.inline-editing .inline-text:empty::before{content:'입력';color:#b9ab7b}
+.history-add{position:absolute;right:0;bottom:0;display:flex;gap:5px}
+.history-add .activity-add{position:static}
+.edit-panel{display:grid;gap:8px;margin:0 0 12px;padding:10px 12px;border:1px dashed #d9c477;border-radius:7px;background:#fffcef}
+.edit-panel h3{margin:0;font-size:12px;color:#675019}
+.edit-panel-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.edit-row{padding:6px 0;border-top:1px solid #efe6c2}
+.edit-row .inline-field{flex:1 1 150px}
+.edit-row img{width:24px;height:24px;object-fit:contain}
+.edit-row small{font-size:10px;color:#857a58}
+.edit-menu{position:relative}
+.edit-menu-list{position:absolute;right:0;bottom:calc(100% + 8px);display:grid;gap:4px;min-width:190px;padding:8px;border:1px solid #e4d690;border-radius:8px;background:#fffef4;box-shadow:0 4px 20px #0002}
+.edit-menu-list button{text-align:left}
+.toast button{margin-left:12px;border:1px solid #fff8;border-radius:4px;background:none;color:#ffe99a;padding:4px 9px;font:inherit}
+.publish-sync-dialog ol{padding-left:20px;font-size:13px;line-height:1.9}
+.publish-sync-dialog li a{margin:0;padding:3px 8px}
+.publish-problem{color:#97432c}
+.public-share-link:disabled{opacity:.55}
+.game-cover-hidden{font-size:9px;color:#8a7a45}
+/* While editing, cards grow with their controls and the panel scrolls. */
+.inline-editing .hud-panel>.screen:not(.ai-game-screen){overflow-y:auto}
+.inline-editing .hud-panel>.screen>.inline-add-item{flex:none}
+.inline-editing .hud-panel .tool-deck,.inline-editing .hud-panel .license-card-grid{flex:none;height:auto;grid-template-rows:none;grid-auto-rows:auto;align-items:stretch}
+.inline-editing .hud-panel .hud-tool,.inline-editing .hud-panel .certificate-card{height:auto;max-height:none}
+.inline-editing .hud-panel .hud-tool{flex-direction:column;justify-content:flex-start;text-align:center;gap:10px;padding:34px 12px 14px}
+.inline-editing .hud-tool>div{width:100%}
+.inline-editing .hud-tool .tool-logo{height:auto;flex:none;overflow:visible}
+.inline-editing .hud-tool .inline-image{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;height:auto}
+.inline-editing .hud-tool .inline-image>img,.inline-editing .hud-tool .inline-image>.image-placeholder{flex:0 0 100%;height:52px;object-fit:contain}
+.inline-editing .hud-tool .inline-image-upload,.inline-editing .hud-tool .inline-image-remove{position:relative;inset:auto;padding:5px 8px;font-size:10px}
+.inline-editing .hud-tool>.item-tools{justify-content:center;margin-top:auto}
+.inline-editing .hud-tool>.tool-rarity{display:none}
+.inline-editing .certificate-cover{flex:none;height:170px}
+.inline-editing .certificate-body{flex:none;overflow:visible}
+.inline-editing .certificate-body .attach-file,.inline-editing .certificate-body .item-tools{margin-top:8px}
+.inline-editing .bunker-facts .item-tools{display:flex;margin-top:4px;padding:0;border:0}
+.inline-editing .inline-toolbar{bottom:62px}
+.inline-editing .toast{bottom:134px}
+.inline-editing .hud-shell{padding-bottom:78px}
+.inline-editing .edit-launcher,.inline-editing .version-launcher{display:none}
+.document-card .certificate-cover,.inline-editing .document-card .certificate-cover{flex:none;height:auto;aspect-ratio:16/9;max-height:50%}
+.inline-editing .document-card .certificate-cover{max-height:none}
+.document-card .certificate-download small{display:inline;font-size:9px;font-weight:400}

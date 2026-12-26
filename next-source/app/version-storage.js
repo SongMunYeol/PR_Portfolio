@@ -1,13 +1,11 @@
-import {openDraftDatabase,queueDraftWrite} from './static-storage';
+import {queueDraftWrite} from './static-storage';
+import {openDraftDatabase,assetKey,assetId,assetReference,sha256 as hash,dataUrlToBlob,blobToDataUrl as dataUrl} from './media-assets';
 
 const INDEX='portfolio-version-index';
 const versionKey=id=>'portfolio-version:'+id;
-const assetKey=id=>'portfolio-version-asset:'+id;
 const aliasKey=url=>'portfolio-version-url:'+url;
 const mediaFields=new Set(['image','heroImage','portrait','logo','file']);
-const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 const mimeFor=url=>({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',pdf:'application/pdf',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}[url.split(/[?#]/)[0].split('.').pop().toLowerCase()]);
-const dataUrl=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('버전의 첨부 파일을 읽지 못했습니다.'));reader.readAsDataURL(blob)});
 async function get(key){const db=await openDraftDatabase();try{return await new Promise((resolve,reject)=>{const request=db.transaction('drafts').objectStore('drafts').get(key);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}finally{db.close()}}
 export async function listVersions(){return [...(await get(INDEX)||[])].sort((a,b)=>b.createdAt-a.createdAt||b.id.localeCompare(a.id))}
 function summary(content){return {name:content.profile.name,headline:content.profile.headline,documents:content.documents.length,licenses:content.licenses.length,games:content.genres.reduce((n,g)=>n+g.games.length,0),activities:(content.activities||[]).length}}
@@ -17,16 +15,17 @@ async function pack(content){
  async function media(value){
   if(pending.has(value))return pending.get(value);
   const task=(async()=>{
+   const local=assetId(value);if(local){if(!(await get(assetKey(local))))throw Error('첨부 파일이 브라우저 저장소에 없어 버전 저장을 중단했습니다. 현재 내용은 유지됩니다.');return {__portfolioAsset:local}}
    const remote=!value.startsWith('data:');
    if(remote){const cached=await get(aliasKey(value));if(cached&&await get(assetKey(cached)))return {__portfolioAsset:cached,original:value}}
    try{
-    let blob;if(value.startsWith('data:')){const match=value.match(/^data:([^;,]+);base64,([\s\S]+)$/);if(!match)throw Error('지원하지 않는 첨부 형식입니다.');const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));blob=new Blob([bytes],{type:match[1]})}
+    let blob;if(value.startsWith('data:'))blob=dataUrlToBlob(value);
     else{const response=await fetch(value,{cache:'force-cache',signal:AbortSignal.timeout(20000)});if(!response.ok)throw Error('첨부 파일을 가져오지 못했습니다.');const source=await response.blob();blob=new Blob([source],{type:mimeFor(value)||source.type||'application/octet-stream'})}
     const id=await hash(await blob.arrayBuffer());assets.set(id,blob);if(remote)aliases.set(value,id);return {__portfolioAsset:id,...(remote?{original:value}:{})};
    }catch(error){if(value.startsWith('https://')||value.startsWith('http://')){unavailable.push(value);return value}throw Error('첨부 파일을 보관하지 못해 버전 저장을 중단했습니다. 현재 내용은 유지됩니다. '+error.message)}
   })();pending.set(value,task);return task;
  }
- async function walk(value,field=''){if(Array.isArray(value))return Promise.all(value.map(item=>walk(item,field)));if(value&&typeof value==='object')return Object.fromEntries(await Promise.all(Object.entries(value).map(async([key,item])=>[key,await walk(item,key)])));if(typeof value==='string'&&mediaFields.has(field)&&/^(data:|https?:\/\/|\/api\/media\/|\/PR_Portfolio\/assets\/media\/|\/documents\/)/.test(value))return media(value);return value}
+ async function walk(value,field=''){if(Array.isArray(value))return Promise.all(value.map(item=>walk(item,field)));if(value&&typeof value==='object')return Object.fromEntries(await Promise.all(Object.entries(value).map(async([key,item])=>[key,await walk(item,key)])));if(typeof value==='string'&&mediaFields.has(field)&&/^(portfolio-asset:|data:|https?:\/\/|\/api\/media\/|\/PR_Portfolio\/assets\/media\/|\/documents\/)/.test(value))return media(value);return value}
  return {content:await walk(content),assets,aliases,unavailable};
 }
 
@@ -42,7 +41,7 @@ export async function ensureInitialVersion(content){if((await listVersions()).le
 
 export async function readVersion(id,{originalUrls=false}={}){
  const record=await get(versionKey(id));if(!record||record.format!==1)throw Error('이 버전을 찾을 수 없습니다.');const resolved=new Map();
- async function walk(value){if(value&&typeof value==='object'&&typeof value.__portfolioAsset==='string'){if(originalUrls&&value.original?.startsWith('/api/media/'))return value.original;if(!resolved.has(value.__portfolioAsset))resolved.set(value.__portfolioAsset,(async()=>{const asset=await get(assetKey(value.__portfolioAsset));if(!(asset instanceof Blob))throw Error('버전의 첨부 파일이 누락되었습니다. 현재 내용은 변경하지 않았습니다.');return dataUrl(asset)})());return resolved.get(value.__portfolioAsset)}if(Array.isArray(value))return Promise.all(value.map(walk));if(value&&typeof value==='object')return Object.fromEntries(await Promise.all(Object.entries(value).map(async([key,item])=>[key,await walk(item)])));return value}
+ async function walk(value){if(value&&typeof value==='object'&&typeof value.__portfolioAsset==='string'){if(originalUrls&&value.original?.startsWith('/api/media/'))return value.original;if(!resolved.has(value.__portfolioAsset))resolved.set(value.__portfolioAsset,(async()=>{const asset=await get(assetKey(value.__portfolioAsset));if(!(asset instanceof Blob))throw Error('버전의 첨부 파일이 누락되었습니다. 현재 내용은 변경하지 않았습니다.');return originalUrls?dataUrl(asset):assetReference(value.__portfolioAsset,asset)})());return resolved.get(value.__portfolioAsset)}if(Array.isArray(value))return Promise.all(value.map(walk));if(value&&typeof value==='object')return Object.fromEntries(await Promise.all(Object.entries(value).map(async([key,item])=>[key,await walk(item)])));return value}
  return {metadata:record.metadata,content:await walk(record.content)};
 }
 

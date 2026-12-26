@@ -1,6 +1,6 @@
 const screenshots = [
-  {image: '/ai-game/wave-defense.png', label: '철조망과 방벽으로 웨이브 방어'},
-  {image: '/ai-game/defense-preparation.png', label: '웨이브 시작 전 HQ 방어 준비'},
+  {image: '/ai-game/wave-defense.webp', label: '철조망과 방벽으로 웨이브 방어'},
+  {image: '/ai-game/defense-preparation.webp', label: '웨이브 시작 전 HQ 방어 준비'},
 ];
 
 const stages = [
@@ -61,7 +61,7 @@ export const defaultAiGame = {
   introTab: '게임 소개',
   developmentTab: '개발 과정',
   tagline: '함정을 배치하고 직접 싸워 벙커의 기밀 데이터 센터를 지키는 3D 액션 디펜스',
-  image: '/ai-game/bunker-title.png',
+  image: '/ai-game/bunker-title.webp',
   meta: 'PC · Unity 6 · C#',
   rulesTitle: '게임 목표와 규칙',
   description: '플레이어와 HQ를 지키며 마지막 웨이브까지 버팁니다. 적을 막아 얻은 전략 물자로 장비를 강화하고 재보급합니다. 플레이어가 쓰러지거나 HQ가 파괴되면 패배합니다.',

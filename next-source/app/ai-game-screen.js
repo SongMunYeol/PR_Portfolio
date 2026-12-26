@@ -3,7 +3,8 @@
 import {createContext, useContext, useRef, useState} from 'react';
 import {defaultAiGame} from './ai-game-content';
 import {EditableText, InlineContext, uploadInlineImage} from './inline-edit';
-import {safeUrl} from './editor';
+import {safeUrl} from './safe-url';
+import {ItemTools, AddButton, AttachFile, InlineField} from './item-tools';
 import {staticMode} from './static-storage';
 
 const AiGamePath = createContext([]);
@@ -46,6 +47,20 @@ function ToolList({tools}) {
       <span>{name}</span>
     </li>)}
   </ul>;
+}
+
+function ToolEditor({tools}) {
+  const path = [...useContext(AiGamePath), 'tools'];
+  return <div className="edit-panel">
+    {tools.map((tool, index) => <div className="edit-row" key={index}>
+      {imageUrl(tool.logo) && <img src={imageUrl(tool.logo)} alt=""/>}
+      <InlineField path={[...path,index,'name']} label="이름" value={tool.name}/>
+      <InlineField path={[...path,index,'purpose']} label="용도" value={tool.purpose}/>
+      <AttachFile path={[...path,index,'logo']} value={tool.logo} name="로고" accept=".png,.jpg,.jpeg,.webp,.gif"/>
+      <ItemTools path={path} index={index} count={tools.length} label="도구"/>
+    </div>)}
+    <AddButton path={path} count={tools.length} item={{name:'새 도구', logo:'', purpose:''}}>+ 도구 추가</AddButton>
+  </div>;
 }
 
 function MediaGallery({game, Image}) {
@@ -121,6 +136,11 @@ function MediaGallery({game, Image}) {
         <Image path={[...basePath,'screenshots',item.position,'image']} src={item.image} alt={item.label}/>
       ) : <span className="bunker-empty-media">영상 주소나 캡처를 추가해 주세요.</span>}
     </figure>}
+    {editing && item && !item.video && <div className="edit-row">
+      <InlineField path={[...basePath,'screenshots',item.position,'label']} label="캡처 이름" value={item.label}/>
+      <ItemTools path={[...basePath,'screenshots']} index={item.position} count={game.screenshots.length} label="캡처" removable={false}
+        onMoved={next => setIndex(active + (next > item.position ? 1 : -1))}/>
+    </div>}
     {editing && <form className="bunker-video-editor" onSubmit={applyVideo}>
       <label htmlFor="bunker-video-url">플레이 영상 주소</label>
       <div>
@@ -183,14 +203,16 @@ function Overview({game, Image}) {
       <div className="bunker-tool-strip">
         <section>
           <h3><Field path={['toolsTitle']} value={game.toolsTitle}/></h3>
-          <ToolList tools={game.tools}/>
+          {editing ? <ToolEditor tools={game.tools}/> : <ToolList tools={game.tools}/>}
         </section>
         <DownloadGame game={game}/>
+        <InlineField path={[...basePath,'downloadLabel']} label="버튼 이름" value={game.downloadLabel}/>
+        <InlineField path={[...basePath,'downloadUrl']} label="다운로드 주소" type="url" placeholder="https://" value={game.downloadUrl}/>
       </div>
     </div>
     <section className="bunker-summary" aria-label="게임 설명">
       <header className="bunker-title">
-        {(imageUrl(game.image) || editing) && <Image path={[...basePath,'image']} src={imageUrl(game.image)} alt=""/>}
+        {(imageUrl(game.image) || editing) && <Image path={[...basePath,'image']} src={imageUrl(game.image)} removable={!!game.image} alt=""/>}
         <div><h2><Field path={['title']} value={game.title}/></h2>
           <p><Field path={['tagline']} value={game.tagline}/></p></div>
       </header>
@@ -200,11 +222,13 @@ function Overview({game, Image}) {
       <dl className="bunker-facts">
         {game.facts.map(({label,description}, index) => <div key={index}>
           <dt><Field path={['facts',index,'label']} value={label}/></dt>
-          <dd><Field path={['facts',index,'description']} value={description}/></dd>
+          <dd><Field path={['facts',index,'description']} value={description}/><ItemTools path={[...basePath,'facts']} index={index} count={game.facts.length} label="게임 정보"/></dd>
         </div>)}
       </dl>
-      <details className="bunker-controls">
+      <AddButton path={[...basePath,'facts']} count={game.facts.length} item={{label:'항목', description:''}}>+ 게임 정보 추가</AddButton>
+      <details className="bunker-controls" open={editing}>
         <summary>{game.controlsTitle}</summary>
+        <InlineField path={[...basePath,'controlsTitle']} label="제목" value={game.controlsTitle}/>
         <p><Field path={['controls']} value={game.controls} multiline/></p>
       </details>
     </section>
@@ -234,19 +258,23 @@ function Development({game, Image}) {
                 update([...basePath,...path,'evidence'],evidence.filter((_,i)=>i!==position))}>이미지 삭제</button>}
             </figure>)}
           </div>}
+          <ItemTools path={[...basePath,'stages']} index={index} count={game.stages.length} label="개발 단계"/>
           {editing && <button type="button" className="inline-add-item" disabled={evidence.length>=100} onClick={() =>
             update([...basePath,...path,'evidence'],[...evidence,{image:'',label:''}])}>{phase} 이미지 추가</button>}
         </div>
       </section>;
     })}
-    {game.buildTitle && <details className="bunker-controls">
-      <summary>{game.buildTitle}</summary>
+    <AddButton path={[...basePath,'stages']} count={game.stages.length} item={{phase:'단계', title:'새 개발 단계', decision:'', work:'', evidence:[]}}>+ 개발 단계 추가</AddButton>
+    {(game.buildTitle || editing) && <details className="bunker-controls" open={editing}>
+      <summary>{game.buildTitle || '추가 사례'}</summary>
+      <InlineField path={[...basePath,'buildTitle']} label="제목" placeholder="비워 두면 표시하지 않습니다" value={game.buildTitle}/>
       <p><Field path={['buildDescription']} value={game.buildDescription} multiline/></p>
     </details>}
   </div>;
 }
 
-export default function AiGameScreen({content, gameIndex, Image}) {
+export default function AiGameScreen({content, gameIndex, gameCount, onMoved, Image}) {
+  const {editing} = useContext(InlineContext);
   const [tab, setTab] = useState(0);
   const panel = useRef(null);
   const game = content;
@@ -259,10 +287,18 @@ export default function AiGameScreen({content, gameIndex, Image}) {
 
   if (!game) return <div className="hud-empty">등록된 AI 게임이 없습니다.</div>;
   return <AiGamePath.Provider value={['aiGames',gameIndex]}><article className="screen ai-game-screen bunker-screen">
+    {editing && <div className="edit-panel">
+      <div className="edit-panel-fields">
+        <InlineField path={['aiGames',gameIndex,'sidebarTitle']} label="왼쪽 메뉴 이름" value={game.sidebarTitle}/>
+        <InlineField path={['aiGames',gameIndex,'introTab']} label="첫째 탭 이름" value={game.introTab}/>
+        <InlineField path={['aiGames',gameIndex,'developmentTab']} label="둘째 탭 이름" value={game.developmentTab}/>
+      </div>
+      <ItemTools path={['aiGames']} index={gameIndex} count={gameCount} label="AI 게임" onMoved={onMoved}/>
+    </div>}
     <div className="bunker-tabs" role="tablist" aria-label={game.title + ' 상세'}>
       {[game.introTab,game.developmentTab].map((label,index) => <button key={index} type="button" id={'bunker-tab-' + index}
         role="tab" aria-selected={index === tab} aria-controls="bunker-tab-content" tabIndex={index === tab ? 0 : -1}
-        onPointerEnter={event => {if (event.pointerType === 'mouse') activate(index)}}
+        onPointerEnter={event => {if (event.pointerType === 'mouse' && !editing) activate(index)}}
         onClick={() => activate(index)} onKeyDown={event => {
           const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 :
             ['ArrowLeft', 'ArrowRight'].includes(event.key) ? 1 - index : null;
