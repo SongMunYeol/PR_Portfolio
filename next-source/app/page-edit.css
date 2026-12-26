@@ -53,3 +53,9 @@
 .document-card .certificate-cover,.inline-editing .document-card .certificate-cover{flex:none;height:auto;aspect-ratio:16/9;max-height:50%}
 .inline-editing .document-card .certificate-cover{max-height:none}
 .document-card .certificate-download small{display:inline;font-size:9px;font-weight:400}
+.document-cards{display:flex;justify-content:center;align-items:stretch;gap:20px;flex:0 1 auto;min-height:0;margin:auto 0;animation:fade-up .5s both}
+.document-cards .document-card{flex:0 1 calc((100% - 40px)/3);min-width:0;height:auto;max-height:none}
+.document-cards .certificate-body{flex:1 1 auto}
+.inline-editing .hud-panel .document-cards{flex:none}
+@media(max-width:899px){.document-cards .document-card{flex:0 1 430px}}
+.document-screen>.screen-pager{margin-top:12px}

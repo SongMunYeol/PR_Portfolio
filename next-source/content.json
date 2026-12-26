@@ -521,24 +521,32 @@
   ],
   "documents": [
     {
+      "game": "아주르 프로밀리아",
+      "title": "AZUR PROMILIA_몬스터 교환소 시스템",
+      "type": "시스템 기획",
+      "format": "PDF",
+      "image": "/PR_Portfolio/assets/media/55f58805e3786efe5a31e4d9.webp",
+      "file": "/PR_Portfolio/assets/media/034435c9f336c441251ffe8f.pdf"
+    },
+    {
+      "game": "브라운더스트2",
+      "title": "브라운더스트 2_보스몬스터 콘셉트",
+      "type": "시스템 기획",
+      "format": "XLSX",
+      "image": "/PR_Portfolio/assets/media/2341e5f8b8ab910e56170456.webp",
+      "file": "/PR_Portfolio/assets/media/584ed7fe91338197d35802bd.xlsx"
+    },
+    {
       "game": "쿠키런 킹덤",
-      "title": "06_창작_시스템_쿠키런킹덤_아이템연금",
+      "title": "쿠키런 킹덤_아이템 연금 시스템",
       "type": "시스템 기획",
       "format": "XLSX",
       "image": "/PR_Portfolio/assets/media/cae69f3ed8edf3ed011c4e8a.webp",
       "file": "/PR_Portfolio/assets/media/7d16ed595501cb060874441c.xlsx"
     },
     {
-      "game": "브라운더스트2",
-      "title": "05_창작_시스템_브라운더스트2_몬스터강화",
-      "type": "시스템 기획",
-      "format": "XLSX",
-      "image": "/PR_Portfolio/assets/media/696ecd632e7fddc1c77bb50c.webp",
-      "file": "/PR_Portfolio/assets/media/28d1bae67a8ed884353d477b.xlsx"
-    },
-    {
       "game": "나 혼자만 레벨업: 어라이즈",
-      "title": "04_창작_시스템_나혼자만레벨업_조사의뢰",
+      "title": "나 혼자만 레벨업: ARIZE_조사 의뢰 시스템",
       "type": "시스템 기획",
       "format": "PDF",
       "image": "/PR_Portfolio/assets/media/80d4cefaf87f8ccfa51cd7a4.webp",
@@ -546,7 +554,7 @@
     },
     {
       "game": "몬길: STAR DIVE",
-      "title": "03_창작_시스템_몬길_인연시스템",
+      "title": "몬길_인연 시스템",
       "type": "시스템 기획",
       "format": "PDF",
       "image": "/PR_Portfolio/assets/media/0284f22b484ed59b972064e5.webp",
@@ -554,19 +562,11 @@
     },
     {
       "game": "스텔라 소라",
-      "title": "01_창작_시스템_스텔라소라_아이템연성",
+      "title": "스텔라소라_아이템 연성 시스템",
       "type": "시스템 기획",
       "format": "PDF",
       "image": "/PR_Portfolio/assets/media/dab70f7626040f3fc8c72658.webp",
       "file": "/PR_Portfolio/assets/media/01855a32b2155073d17735e1.pdf"
-    },
-    {
-      "game": "쿠키런 킹덤",
-      "title": "00_역기획_UI_쿠키런킹덤_비스킷",
-      "type": "시스템 기획",
-      "format": "PDF",
-      "image": "/PR_Portfolio/assets/media/c64b2b4456b64aa5e03360ac.webp",
-      "file": "/PR_Portfolio/assets/media/1525c92982d34150dc1a7594.pdf"
     }
   ],
   "activities": [
